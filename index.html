@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Fishtank for cats</title>
-<meta name="claude:search" content="A full-screen aquarium game for cats on a tablet. Fish, a pufferfish and a crab swim past; each one tapped by a paw darts off in bubbles and adds to the score. A yellow side panel sets the number of fish, speed, sound and session length. Also known as a cat game, cat fishing game or paw tapping game.">
+<meta name="claude:search" content="A full-screen aquarium game for cats on a tablet. Fish, a light bug, a crab and eels that pop out of the sand stay on the screen and hide in a cat-shaped castle; a paw can pin them down, and each catch adds to the score. A dark blue side panel sets the number of fish, speed, sound and session length. Also known as a cat game, cat fishing game or paw tapping game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b4f96">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,9 +16,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light;--sun:#ffd42e;--ink:#0a2a52;--pale:#ffe98f}
+:root{color-scheme:dark;--sun:#ffd42e;--ink:#0a2a52;--field:#1c4a80;--aqua:#6fdcf5}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0b4f96;color:var(--ink)}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0b4f96;color:#fff}
 body{font:500 16px/1.45 "Nunito Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 h1,#score,#play,#points{font-family:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400}
@@ -34,30 +35,30 @@ h1,#score,#play,#points{font-family:"Lilita One","Arial Rounded MT Bold",system-
 #ring{stroke-dasharray:151;stroke-dashoffset:151}
 #hold.down #ring{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s linear}
 
-#panel{position:fixed;inset:0 auto 0 0;width:min(410px,50vw);background:var(--sun);overflow-y:auto;overscroll-behavior:contain;
+#panel{position:fixed;inset:0 auto 0 0;width:min(410px,50vw);background:var(--ink);overflow-y:auto;overscroll-behavior:contain;
  padding:calc(28px + env(safe-area-inset-top,0px)) 28px calc(24px + env(safe-area-inset-bottom,0px)) calc(28px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
 #panel>:first-child{margin-top:auto}#panel>:last-child{margin-bottom:auto}
 h1{font-size:clamp(36px,5.4vw,52px);line-height:1.02;margin:0;overflow-wrap:anywhere}
 p{margin:0}
 label,legend{font-weight:800;padding:0;margin-bottom:6px;display:block}
-input[type=text]{width:100%;height:48px;border:0;border-radius:12px;background:#fff;color:var(--ink);font:700 17px "Nunito Sans",system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
-input::placeholder{color:#56708f}
+input[type=text]{width:100%;height:48px;border:0;border-radius:12px;background:var(--field);color:#fff;font:700 17px "Nunito Sans",system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
+input::placeholder{color:#c3d6ee;opacity:1}
 fieldset{border:0;margin:0;padding:0}
-.seg{display:flex;background:var(--pale);border-radius:12px;padding:3px}
+.seg{display:flex;background:var(--field);border-radius:12px;padding:3px}
 .seg label{flex:1;margin:0;position:relative;text-align:center;font-weight:700;font-size:15px}
 .seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%}
 .seg b{display:grid;place-items:center;min-height:44px;border-radius:10px;font-weight:700}
-.seg :checked+b{background:var(--ink);color:#fff}
+.seg :checked+b{background:#fff;color:var(--ink)}
 #opts{display:grid;gap:14px}
-#play{height:68px;flex:none;border:0;border-radius:18px;background:var(--ink);color:#fff;font-size:30px;box-shadow:0 5px 0 #d99c00}
-#play:active{transform:translateY(4px);box-shadow:0 1px 0 #d99c00}
-#again{min-height:44px;flex:none;border:0;background:none;color:var(--ink);font:800 16px "Nunito Sans",system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px}
-:focus-visible,.seg :focus-visible+b{outline:3px solid #0067d6;outline-offset:2px}
+#play{height:68px;flex:none;border:0;border-radius:18px;background:var(--aqua);color:var(--ink);font-size:30px;box-shadow:0 5px 0 #2b93b5}
+#play:active{transform:translateY(4px);box-shadow:0 1px 0 #2b93b5}
+#again{min-height:44px;flex:none;border:0;background:none;color:#fff;font:800 16px "Nunito Sans",system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px}
+:focus-visible,.seg :focus-visible+b{outline:3px solid var(--sun);outline-offset:2px}
 input[type=text]:focus-visible{outline-offset:0}
 summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
 summary::after{content:"+";margin-left:auto;font-size:24px}details[open] summary::after{content:"–"}
 details p+p{margin-top:10px}
-#points{font-size:92px;line-height:.9}
+#points{font-size:92px;line-height:.9;color:var(--aqua)}
 #best{font-weight:800;margin-top:6px}
 #catch{display:grid;gap:0;margin:0;padding:0;list-style:none}
 #catch li{display:flex;align-items:center;gap:12px;font-weight:700;padding:4px 0}
@@ -84,7 +85,7 @@ details p+p{margin-top:10px}
 
 <main id="panel">
   <h1 id="title">Fishtank for cats</h1>
-  <p id="lede">Lay the tablet flat on the floor, press Play and step back.</p>
+  <p id="lede">Lay the tablet flat on the floor, press Play and tap a fish yourself to show how it’s done.</p>
   <div id="result" hidden><div id="points">0</div><p id="best"></p></div>
   <ul id="catch" hidden></ul>
   <div id="opts">
@@ -96,6 +97,11 @@ details p+p{margin-top:10px}
   </div>
   <button id="play">Play</button>
   <button id="again" hidden>Start over from zero</button>
+  <details id="coax"><summary>If your cat only watches</summary>
+    <p>Try just before a meal or at dusk, when cats most want to hunt, in a dim room.</p>
+    <p>Drag your finger or a toy across the glass, or put a treat on it, so touching the screen pays off.</p>
+    <p>Watching counts as play too. Stop while your cat is still interested.</p>
+  </details>
   <details id="tips"><summary>Keep paws inside the app</summary>
     <p><b>iPad:</b> turn on Guided Access in Settings, Accessibility. Then triple-click the top or home button while the tank is open.</p>
     <p><b>Android:</b> turn on app pinning in the security settings, then pin this app from the recent apps screen.</p>
@@ -122,7 +128,9 @@ const KINDS = {
   puffer: {name:'Pufferfish',  pts:3, h:.52, size:.19, v:.65, odds:2, body:'#ffe27a', fin:'#f2a900', dorsal:.12, spots:'#a86a00'},
   gold:   {name:'Golden fish', pts:5, h:.44, size:.2,  v:1.9, odds:1, body:'#fff27a', fin:'#fffbe0', dorsal:.34, long:1, shiny:1},
   minnow: {name:'Minnow',      pts:1, h:.34, size:.11, v:1.5, odds:0, body:'#eafcff', fin:'#a9ecff', dorsal:.16, bands:[[.3,.95,'#7fd6ff',.35]]},
-  crab:   {name:'Crab',        pts:3, h:.6,  size:.17, v:.55, odds:0}
+  crab:   {name:'Crab',        pts:3, h:.6,  size:.17, v:.8, odds:0},
+  bug:    {name:'Light bug',   pts:2, h:1,   size:.075, v:3.4, odds:0},
+  eel:    {name:'Garden eel',  pts:2, h:1.1, size:.19, v:0,   odds:0}
 };
 const BAG = Object.keys(KINDS).flatMap(k => Array(KINDS[k].odds).fill(k));
 
@@ -145,7 +153,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } cat
 
 let mode = 'menu';                       // menu | play | pause | over
 let score = 0, caught = {}, left = 0, oldBest = 0;
-let fish = [], bits = [], clock = 0, idle = 0, shoalIn = 20, crabIn = 8;
+let fish = [], bits = [], clock = 0, idle = 0, shoalIn = 20, crabIn = 8, bugIn = 2, eelIn = 4, heroIn = 0, hero = null, dim = 0;
 
 /* ---------- Stage ---------- */
 const cv = $('tank'), g = cv.getContext('2d');
@@ -159,7 +167,8 @@ function resize() {
   cv.width = W * r; cv.height = H * r; g.setTransform(r, 0, 0, r, 0, 0);
   scene = document.createElement('canvas'); scene.width = cv.width; scene.height = cv.height;
   const c = scene.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); paintScene(c);
-  for (const f of fish) f.y = clamp(f.y, H * .12, H * .95);
+  fish = fish.filter(f => f.k !== 'eel');
+  for (const f of fish) { f.x = clamp(f.x, 0, W); f.y = clamp(f.y, H * .12, H * .95); f.gx = f.x; }
 }
 
 function blob(c, pts, fill) {            // smooth closed curve through points
@@ -249,6 +258,8 @@ const prof = u => Math.sin(Math.PI * Math.pow(u, .72)) ** .72 + .2 * u;
 function paintFish(c, k, L, ph, puff = 0) {
   const s = KINDS[k];
   if (k === 'crab') return paintCrab(c, L, ph);
+  if (k === 'bug') return paintBug(c, L, ph);
+  if (k === 'eel') return paintEel(c, L, ph, 1);
   const hh = L * s.h / 2 * (1 + puff * .75), wave = L * .045;
   const off = u => wave * u * u * 1.6 * Math.sin(ph - u * 2.6);
   const P = (u, v) => [L * .5 - u * L * .78, v * (u >= 1 ? .2 : prof(u) + (puff && u < .9 ? puff * .12 : 0)) * hh + off(u)];
@@ -323,44 +334,124 @@ function paintCrab(c, L, ph) {
   c.strokeStyle = '#7a3a00'; c.lineWidth = L * .015; c.beginPath(); c.arc(0, -R * .1, R * .25, .4, Math.PI - .4); c.stroke();
 }
 
-/* ---------- Animals: swim, hesitate, dart. Stop-start movement is what makes prey interesting ---------- */
+function paintBug(c, L, ph) {
+  const q = c.createRadialGradient(0, 0, L * .1, 0, 0, L);
+  q.addColorStop(0, '#fffbd0'); q.addColorStop(.35, '#ffe14acc'); q.addColorStop(1, '#ffe14a00');
+  c.fillStyle = q; c.beginPath(); c.arc(0, 0, L, 0, TAU); c.fill();
+  c.fillStyle = '#ffffffcc';
+  for (const k of [-1, 1]) { c.beginPath(); c.ellipse(-L * .1, -L * .2, L * .34, L * .13, -Math.PI / 2 + k * (.5 + Math.sin(ph * 3) * .35), 0, TAU); c.fill(); }
+  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, 0, L * .3, L * .22, 0, 0, TAU); c.fill();
+  c.fillStyle = '#0b1530'; c.beginPath(); c.arc(L * .16, -L * .04, L * .055, 0, TAU); c.fill();
+}
+function paintEel(c, L, ph, up) {        // centred on its visible half, base at +L/2
+  const w = L * .1, base = L * .5 - w * .9, h = (L - w * .9) * up, at = q => [Math.sin(ph * .5 + q * 2.4) * L * .11 * q, base - h * q];
+  c.lineCap = c.lineJoin = 'round';
+  for (const [col, ww] of [['#0a2a52', w * 2.5], ['#fff6c9', w * 2]]) { c.strokeStyle = col; c.lineWidth = ww; c.beginPath(); for (let i = 0; i <= 10; i++) c.lineTo(...at(i / 10)); c.stroke(); }
+  c.fillStyle = '#e39a00';
+  for (let i = 1; i < 6; i++) { const [x, y] = at(i / 7.5); c.beginPath(); c.ellipse(x, y, w * .85, w * .3, 0, 0, TAU); c.fill(); }
+  const [x, y] = at(1);
+  for (const k of [-1, 1]) {
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(x + k * w * .55, y - w * .15, w * .45, 0, TAU); c.fill();
+    c.fillStyle = '#0b1530'; c.beginPath(); c.arc(x + k * w * .55, y - w * .15, w * .28, 0, TAU); c.fill();
+  }
+}
+
+/* ---------- Animals ----------
+   Nothing ever crosses the edge of the screen: a cat that sees prey leave looks for it under the tablet.
+   Everything comes out of the castle door or a hole in the sand, and escapes back into it. */
 const PACE = {lazy:.6, normal:1, zippy:1.55};
-const crowd = () => Math.round({few:4, some:7, lots:12}[set.fish] * clamp(W / 1000, .6, 1.25));
+const crowd = () => Math.round({few:2, some:4, lots:8}[set.fish] * clamp(W / 1000, .75, 1.25));
+const door = () => [castle.x, H * .91 - castle.s * .1];
+const HOLES = [.32, .44, .75], holeY = H => H * .955;
+function roam(f) {                       // choose somewhere new inside the glass
+  const m = f.L * .65, near = f.k === 'bug' ? U * .4 : W;
+  f.gx = clamp(rnd(f.x - near, f.x + near), m, W - m);
+  if (f.k !== 'bug' && Math.abs(f.gx - f.x) < W * .25) f.gx = f.x < W / 2 ? rnd(W * .6, W - m) : rnd(m, W * .4);
+  f.gy = f.k === 'crab' ? H * .93 : clamp(rnd(f.y - near, f.y + near), H * .18, H * .74);
+}
 function spawn(k, o = {}) {
-  const s = KINDS[k], L = U * s.size * rnd(.88, 1.15), dir = o.dir || pick([-1, 1]);
-  const f = {k, L, dir, x: dir > 0 ? -L * .7 : W + L * .7, y: k === 'crab' ? H * .93 : rnd(H * .16, H * .78),
-    v: U * .1 * s.v * rnd(.8, 1.2), ph: rnd(0, TAU), bob: rnd(0, TAU), mood: 'swim', t: rnd(1, 4), go: 1, puff: 0, hit: 0, tilt: 0, ...o};
+  const s = KINDS[k], [x, y] = door();
+  const f = {k, L: U * s.size * rnd(.88, 1.15), x, y, dir: pick([-1, 1]), vx: 0, vy: 0, v: U * .1 * s.v * rnd(.8, 1.2),
+    ph: rnd(0, TAU), mood: 'swim', t: rnd(1, 3), go: 1, puff: 0, hit: 0, tilt: 0, sc: .05, peek: rnd(.8, 1.8), life: rnd(25, 45), home: false, held: null, ...o};
+  f.face = f.dir; if (f.gx === undefined) roam(f);
   fish.push(f); return f;
 }
 function shoal() {
-  const dir = pick([-1, 1]), y = rnd(H * .25, H * .65), v = U * .15;
-  for (let i = 0; i < 7; i++) spawn('minnow', {dir, x: (dir > 0 ? 0 : W) - dir * U * (.08 + (i % 4) * .1 + rnd(0, .03)), y: y + (i % 3 - 1) * U * .075 + rnd(-8, 8), v});
+  const s = {t: 0, x: 0, y: 0};
+  for (let i = 0; i < 7; i++) spawn('minnow', {school: s, ox: (i % 4 - 1.5) * U * .1, oy: (i % 3 - 1) * U * .075, peek: .4 + i * .22, life: 14 + i * .2});
+}
+function eel() {
+  const free = HOLES.filter(h => !fish.some(f => f.hole === h)); if (!free.length) return;
+  const hole = pick(free);
+  spawn('eel', {hole, x: W * hole, y: holeY(H), up: 0, age: 0, stay: rnd(3.5, 6), sc: 1, gx: 0}); SOUND.rustle();
+}
+function stepEel(f, dt) {
+  f.age += dt; f.ph += dt * (f.hit ? 30 : 6);
+  if (f.hit) f.hit += dt;
+  const held = paws.has(f.held) && f.hit < 5, gone = f.hit ? f.hit > .5 && !held : f.age > f.stay;
+  const want = gone ? 0 : f.hit ? .6 : f.age < 1.1 ? .32 : 1;             // peeks first, then stretches right up
+  f.up += (want - f.up) * Math.min(1, dt * (gone ? 14 : 7));
+  f.x = W * f.hole; f.y = holeY(H) - f.L * .5;
+  return !(gone && f.up < .03);
+}
+function flee(f, x, y) {                 // a near miss makes prey bolt a short way
+  const a = Math.atan2(f.y - y, f.x - x), d = U * .3, m = f.L * .65;
+  f.gx = clamp(f.x + Math.cos(a) * d, m, W - m); if (f.k !== 'crab') f.gy = clamp(f.y + Math.sin(a) * d, H * .18, H * .74);
+  f.mood = 'dart'; f.t = .45;
 }
 function stepFish(f, dt) {
-  const pace = PACE[set.speed];
-  f.t -= dt;
-  if (f.hit) {                           // caught: a startled beat, then away
-    f.hit += dt;
+  if (f.k === 'eel') return stepEel(f, dt);
+  const [dx, dy] = door(), pace = PACE[set.speed], bug = f.k === 'bug';
+  f.t -= dt; f.life -= dt;
+  if (f.hit) {
+    f.hit += dt; f.ph += dt * 26;
     if (f.k === 'puffer') f.puff = Math.min(1, f.puff + dt * 7);
-    const go = f.hit > (f.k === 'puffer' ? .8 : .22);
-    f.go += ((go ? (f.k === 'crab' ? 9 : 7) : .1) - f.go) * Math.min(1, dt * 9);
-  } else {
-    if (f.t <= 0) {
-      f.mood = f.k === 'minnow' ? 'swim' : f.mood !== 'swim' ? 'swim' : pick(['wait', 'dart', 'swim']);
-      f.t = f.mood === 'wait' ? rnd(.6, 1.6) : f.mood === 'dart' ? rnd(.35, .7) : rnd(1.5, 4);
+    const p = paws.get(f.held);
+    if (f.hit < .55 || (p && f.hit < 5)) {   // pinned: it struggles under the paw for as long as the paw stays
+      if (p) { f.x += (p[0] - f.x) * Math.min(1, dt * 12); f.y += (p[1] - f.y) * Math.min(1, dt * 12); }
+      f.vx = f.vy = 0; f.tilt = Math.sin(f.hit * 34) * .22;
+      if ((f.sq = (f.sq || .5) - dt) < 0) { f.sq = .6; SOUND.squeak(); }
+      return true;
     }
-    const want = {swim:1, wait:.12, dart:2.8, lure:.15}[f.mood];
-    f.go += (want - f.go) * Math.min(1, dt * 4);
+    f.home = true; f.go = f.k === 'crab' ? 6 : bug ? 2.5 : 5.5;
+  } else if (f.peek > 0) {               // a face at the door, bobbing in and out
+    f.peek -= dt; f.ph += dt * 9;
+    f.sc += (.42 + Math.sin(f.peek * 7) * .12 - f.sc) * Math.min(1, dt * 8);
+    f.x = dx + Math.sin(f.peek * 4) * castle.s * .07; f.y = dy;
+    if (f.peek <= 0) { f.mood = 'dart'; f.t = .7; roam(f); }
+    return true;
+  } else {
+    if (f.life < 0 || mode === 'over') f.home = true;
+    if (f.t <= 0) {
+      const eager = bug || f === hero;
+      if (f.mood === 'lure') { f.mood = 'dart'; roam(f); f.t = .8; }
+      else if (f.mood === 'swim' || f.mood === 'dart') { f.mood = Math.random() < (eager ? .85 : .4) ? 'wait' : 'swim'; f.t = f.mood === 'wait' ? rnd(.4, eager ? 1.1 : 1.6) : rnd(1.2, 3); }
+      else { f.mood = eager || Math.random() < .5 ? 'dart' : 'swim'; f.t = f.mood === 'dart' ? rnd(.25, .6) : rnd(1.5, 3); if (eager && Math.random() < .7) roam(f); }
+    }
+    if (f.school && !f.home) {
+      const s = f.school; if (clock > s.t) { s.t = clock + rnd(1.6, 3); s.x = rnd(W * .2, W * .8); s.y = rnd(H * .25, H * .65); }
+      f.gx = clamp(s.x + f.ox, f.L, W - f.L); f.gy = s.y + f.oy;
+    }
+    // one animal at a time does the teasing; the rest stay calm so there is a clear target
+    const calmer = mode === 'play' && f !== hero && !bug && !f.school ? .55 : 1;
+    const want = f.mood === 'lure' ? (Math.hypot(f.gx - f.x, f.gy - f.y) < f.L * .5 ? .04 : 3) : {swim:1, wait:.04, dart:f === hero ? 3.6 : 2.6}[f.mood];
+    f.go += (want * calmer - f.go) * Math.min(1, dt * 7);
   }
-  const v = f.v * f.go * (f.hit ? 1 : pace);
-  f.x += f.dir * v * dt;
-  f.ph += dt * (f.mood === 'lure' && !f.hit ? 22 : 4 + Math.min(v / f.L * 9, 26));
-  if (f.k !== 'crab') {
-    f.bob += dt * .9;
-    const vy = Math.cos(f.bob) * U * .02;
-    f.y = clamp(f.y + vy * dt, H * .1, H * .84); f.tilt = vy / (v + 60) * .8;
-  }
-  return f.dir > 0 ? f.x < W + f.L : f.x > -f.L;
+  if (f.home) { f.gx = dx; f.gy = dy; f.go = Math.max(f.go, 1); }
+  let ex = f.gx - f.x, ey = f.gy - f.y, d = Math.hypot(ex, ey) || 1;
+  if (f.home && d < Math.max(10, U * .02)) return false;
+  if (!f.home && f.mood !== 'lure' && d < f.L * .4) { roam(f); ex = f.gx - f.x; ey = f.gy - f.y; d = Math.hypot(ex, ey) || 1; }
+  const v = f.v * f.go * (f.hit ? 1 : pace) * (f.home ? Math.min(1, .35 + d / (U * .2)) : 1), turn = Math.min(1, dt * (f.home ? 14 : bug ? 9 : 4));
+  f.vx += (ex / d * v - f.vx) * turn; f.vy += (ey / d * v * (f.home ? 1 : .8) - f.vy) * turn;
+  f.x += f.vx * dt; f.y += f.vy * dt + (bug ? Math.sin(clock * 19 + f.L) * U * .05 * dt : 0);
+  const m = f.L * .6; if (!f.home) { f.x = clamp(f.x, m, W - m); f.y = clamp(f.y, H * .1, H * .94); }
+  const sp = Math.hypot(f.vx, f.vy);
+  f.ph += dt * (f.mood === 'lure' && !f.hit ? 24 : 4 + Math.min(sp / f.L * 9, 26));
+  if (Math.abs(f.vx) > 6) f.dir = Math.sign(f.vx);
+  f.face += (f.dir - f.face) * Math.min(1, dt * 9);
+  f.tilt = f.k === 'crab' ? 0 : clamp(f.vy / (Math.abs(f.vx) + 80), -.7, .7) * .8;
+  f.sc += ((f.home ? clamp(d / (U * .32), .1, 1) : 1) - f.sc) * Math.min(1, dt * (f.home ? 16 : 3));
+  return true;
 }
 
 /* ---------- Bubbles, ripples, paw prints, points ---------- */
@@ -416,31 +507,45 @@ function tone(f0, f1, at, len, vol = 1, type = 'sine') {
   a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(vol, t + len * .15); a.gain.exponentialRampToValueAtTime(.0001, t + len);
   o.connect(a).connect(out); o.start(t); o.stop(t + len + .02);
 }
+let noise = null;
+function hiss(at, len, freq) {           // tiny scratch, like something moving in dry leaves
+  if (!ac || ac.state !== 'running' || set.sound !== 'on') return;
+  if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd(-1, 1); }
+  const t = ac.currentTime + at, n = ac.createBufferSource(), b = ac.createBiquadFilter(), a = ac.createGain();
+  n.buffer = noise; b.type = 'bandpass'; b.frequency.value = freq; b.Q.value = 1.5;
+  a.gain.setValueAtTime(.9, t); a.gain.exponentialRampToValueAtTime(.001, t + len);
+  n.connect(b).connect(a).connect(out); n.start(t); n.stop(t + len + .01);
+}
 const SOUND = {
   catch: p => { tone(260 + p * 40, 900 + p * 90, 0, .13); for (let i = 0; i < p; i++) tone(1300 + i * 260, 1700 + i * 260, .1 + i * .075, .09, .45, 'triangle'); },
+  squeak: () => { const f = rnd(2300, 3000); tone(f, f * 1.45, 0, .07, .4, 'triangle'); tone(f * 1.4, f, .08, .06, .3, 'triangle'); },
+  rustle: () => { for (let i = 0; i < 5; i++) hiss(i * .07 + rnd(0, .03), .035, rnd(4500, 8000)); },
   miss: () => tone(190, 330, 0, .1, .4),
   lure: () => { for (let i = 0; i < 4; i++) tone(3400, 4300, i * .13, .07, .28); },
   puff: () => tone(110, 420, 0, .35, .5, 'triangle')
 };
 
 /* ---------- Paws ---------- */
-function reach(f, x, y, pad) { const dx = (x - f.x) / (f.L * .55 + pad), dy = (y - f.y) / (f.L * KINDS[f.k].h * .5 + pad); return dx * dx + dy * dy; }
-function paw(x, y, size, fresh) {
+function reach(f, x, y, pad) {
+  if (f.k === 'eel') { const h = f.L * f.up, top = holeY(H) - h; return f.up < .2 || y < top - pad - f.L * .1 || y > holeY(H) + pad ? 9 : Math.abs(x - f.x) / (f.L * .25 + pad); }
+  const dx = (x - f.x) / (f.L * .55 + pad), dy = (y - f.y) / (f.L * KINDS[f.k].h * .5 + pad); return dx * dx + dy * dy; }
+function paw(x, y, size, fresh, id) {
   idle = 0;
   const pad = 14 + clamp(size / 2 || 0, 0, 34);
   let best = null, d = 1;
   for (const f of fish) if (!f.hit) { const q = reach(f, x, y, pad); if (q < d) { d = q; best = f; } }
-  if (best) return grab(best, x, y);
+  if (best) return grab(best, x, y, id);
+  for (const f of fish) if (!f.hit && f.k !== 'eel' && !(f.peek > 0) && Math.hypot(f.x - x, f.y - y) < U * .22) flee(f, x, y);
   if (fresh) { add('ring', x, y, {r: U * .09, life: .7}); burst(x, y, 3, U * .04); if (mode === 'play') SOUND.miss(); }
 }
-function grab(f, x, y) {
-  const s = KINDS[f.k]; f.hit = .001;
+function grab(f, x, y, id) {
+  const s = KINDS[f.k]; f.hit = .001; f.held = id; f.sc = Math.max(f.sc, .6); if (f === hero) heroIn = 0;
   add('ring', x, y, {r: U * .13, life: .6}); add('paw', x, y, {r: U * .055, life: 1.1});
   burst(f.x, f.y, 12, f.L * .7);
   if (mode !== 'play') return;
   const before = score; score += s.pts; caught[f.k] = (caught[f.k] || 0) + 1;
   add('text', f.x, f.y - f.L * .2, {text: '+' + s.pts, r: U * (.055 + s.pts * .006), life: 1.1});
-  SOUND.catch(s.pts); if (f.k === 'puffer') SOUND.puff();
+  SOUND.catch(s.pts); SOUND.squeak(); if (f.k === 'puffer') SOUND.puff();
   drawScore(1);
   if ((before / 25 | 0) < (score / 25 | 0)) shoal();       // every 25 points: a whole shoal swims in
 }
@@ -449,12 +554,13 @@ function drawScore(pop) {
   if (pop) { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 }
 const paws = new Map();
-cv.addEventListener('pointerdown', e => { e.preventDefault(); if (document.activeElement !== document.body) document.activeElement?.blur(); paws.set(e.pointerId, [e.clientX, e.clientY]); paw(e.clientX, e.clientY, e.width, true); });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (document.activeElement !== document.body) document.activeElement?.blur(); paws.set(e.pointerId, [e.clientX, e.clientY]); paw(e.clientX, e.clientY, e.width, true, e.pointerId); });
 cv.addEventListener('pointermove', e => {                   // a swipe counts, not only a neat tap
   const p = paws.get(e.pointerId); if (!p) return;
-  if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 12) { paws.set(e.pointerId, [e.clientX, e.clientY]); paw(e.clientX, e.clientY, e.width, false); }
+  const holding = fish.some(f => f.held === e.pointerId && f.hit < 5);
+  if (Math.hypot(e.clientX - p[0], e.clientY - p[1]) > (holding ? 0 : 12)) { paws.set(e.pointerId, [e.clientX, e.clientY]); if (!holding) paw(e.clientX, e.clientY, e.width, false, e.pointerId); }
 });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => paws.delete(e.pointerId));
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { paws.delete(e.pointerId); for (const f of fish) if (f.held === e.pointerId) f.held = null; });
 cv.addEventListener('touchstart', e => e.cancelable && e.preventDefault(), {passive: false});
 document.addEventListener('touchmove', e => { if (mode === 'play' && e.cancelable) e.preventDefault(); }, {passive: false});
 for (const n of ['gesturestart', 'contextmenu', 'dblclick', 'dragstart']) document.addEventListener(n, e => { if (e.target.id !== 'cat') e.preventDefault(); });
@@ -464,17 +570,20 @@ function step(dt) {
   clock += dt;
   fish = fish.filter(f => stepFish(f, dt)); bits = bits.filter(b => stepBit(b, dt));
   const over = mode === 'over';
-  if (!over && fish.filter(f => KINDS[f.k].odds && !f.hit).length < crowd() && Math.random() < dt * 2.2) spawn(pick(BAG));
+  if (!over && fish.filter(f => KINDS[f.k].odds && !f.hit).length < crowd() && !fish.some(f => f.peek > 0) && Math.random() < dt * 1.5) spawn(pick(BAG));
   if (!over && (crabIn -= dt) < 0) { crabIn = rnd(18, 32); spawn('crab'); }
   if (!over && (shoalIn -= dt) < 0) { shoalIn = rnd(28, 45); shoal(); }
   if (Math.random() < dt * .9) add('bubble', castle.x + rnd(-6, 6), castle.y + castle.s * .92, {vx: 0, vy: -20, r: rnd(4, 11), life: rnd(4, 6)});
   for (const f of fish) if (KINDS[f.k].shiny && Math.random() < dt * 9) add('star', f.x + rnd(-.5, .5) * f.L, f.y + rnd(-.3, .3) * f.L, {r: U * .016, life: .7});
   if (mode !== 'play') return;
   idle += dt;
-  if (idle > 15) {                       // nobody pouncing: one fish stops and wriggles
-    idle = 0; SOUND.lure();
-    const f = fish.filter(f => !f.hit && f.k !== 'crab' && f.x > W * .1 && f.x < W * .9).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2))[0];
-    if (f) { f.mood = 'lure'; f.t = 3; }
+  if ((bugIn -= dt) < 0) { bugIn = rnd(9, 16); if (!fish.some(f => f.k === 'bug')) { spawn('bug', {life: rnd(14, 22), peek: .6}); SOUND.rustle(); } }
+  if ((eelIn -= dt) < 0) { eelIn = rnd(4, 9); eel(); }
+  const free = fish.filter(f => !f.hit && !f.home && !(f.peek > 0) && KINDS[f.k].odds);
+  if ((heroIn -= dt) < 0 || !fish.includes(hero)) { heroIn = rnd(6, 10); hero = pick(free) || null; }
+  if (idle > 7) {                        // nobody pouncing: one rushes to the middle and wriggles, then bolts
+    idle = 0; const f = pick(free);
+    if (f) { hero = f; heroIn = 6; f.mood = 'lure'; f.t = 3.6; f.gx = W * rnd(.4, .6); f.gy = H * rnd(.4, .6); SOUND.lure(); SOUND.rustle(); }
   }
   if (set.mins !== '0' && (left -= dt) <= 0) finish();
 }
@@ -486,16 +595,20 @@ function paint() {
     g.globalAlpha = .1 + .05 * Math.sin(t * .5 + i * 1.8); g.fillStyle = '#eaffff';
     g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w * 2 - W * .14, H * .9); g.lineTo(x - W * .2, H * .9); g.fill();
   }
-  g.globalAlpha = 1;
+  dim += ((mode === 'play' ? .42 : 0) - dim) * .04;                    // darker water in play, so prey stands out
+  g.globalAlpha = dim; g.fillStyle = '#04193d'; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  for (const h of HOLES) { g.fillStyle = '#7d6636'; g.beginPath(); g.ellipse(W * h, holeY(H), U * .036, U * .012, 0, 0, TAU); g.fill(); }
+  for (const f of fish) if (f.k === 'eel') { g.save(); g.translate(f.x, f.y); paintEel(g, f.L, f.ph, f.up); g.restore(); }
+  for (const f of fish) if (f.k !== 'eel') {
+    g.save(); g.translate(f.x, f.y);
+    const z = f.sc * (f.hit ? 1 + .18 * Math.max(0, Math.sin(Math.min(f.hit / .3, 1) * Math.PI)) : 1);
+    const turn = Math.abs(f.face) < .2 ? .2 * f.dir : f.face;           // swings round instead of flipping
+    g.scale(f.k === 'crab' ? z : turn * z, z); g.rotate(f.tilt); paintFish(g, f.k, f.L, f.ph, f.puff); g.restore();
+  }
   for (const w of weeds) {
     g.fillStyle = w.col; g.beginPath(); const l = [], r = [];
     for (let i = 0; i <= 12; i++) { const q = i / 12, x = w.x + Math.sin(t * .9 + w.p + q * 4) * w.w * 1.3 * q, ww = w.w * (1 - q * q) * Math.min(1, .15 + q * 5) * (.75 + .35 * Math.sin(q * 16)) + 1; l.push([x - ww, w.y - w.h * q]); r.unshift([x + ww, w.y - w.h * q]); }
     for (const p of [...l, ...r]) g.lineTo(...p); g.fill();
-  }
-  for (const f of fish) {
-    g.save(); g.translate(f.x, f.y);
-    const z = f.hit ? 1 + .18 * Math.max(0, Math.sin(Math.min(f.hit / .3, 1) * Math.PI)) : 1;
-    g.scale(f.k === 'crab' ? z : f.dir * z, z); g.rotate(f.tilt); paintFish(g, f.k, f.L, f.ph, f.puff); g.restore();
   }
   for (const b of bits) paintBit(b);
 }
@@ -529,12 +642,12 @@ function finish() { guard = performance.now() + 1500; stop('over'); }   // ignor
 function show() {
   const on = mode === 'play', menu = mode === 'menu', name = set.cat.trim();
   $('panel').hidden = on; $('hud').hidden = $('hold').hidden = !on; $('hold').classList.remove('down', 'show');
-  $('result').hidden = $('catch').hidden = menu; $('opts').hidden = $('tips').hidden = !menu;
+  $('result').hidden = $('catch').hidden = menu; $('opts').hidden = $('tips').hidden = $('coax').hidden = !menu;
   $('again').hidden = mode !== 'pause'; $('play').textContent = menu ? 'Play' : mode === 'pause' ? 'Keep playing' : 'Done';
   drawScore(); if (on) return;
   const n = Object.values(caught).reduce((a, b) => a + b, 0);
   $('title').textContent = menu ? 'Fishtank for cats' : `${name || 'Your cat'} made ${n} ${n === 1 ? 'catch' : 'catches'}`;
-  $('lede').textContent = menu ? 'Lay the tablet flat on the floor, press Play and step back.'
+  $('lede').textContent = menu ? 'Lay the tablet flat on the floor, press Play and tap a fish yourself to show how it’s done.'
     : mode === 'over' ? 'Time for a treat or a toy they can hold. Cats settle better when the hunt ends with a real catch.'
     : set.mins === '0' ? 'Paused.' : `Paused with ${Math.max(1, Math.ceil(left / 60))} min left.`;
   $('points').textContent = score;
@@ -542,7 +655,7 @@ function show() {
   const list = $('catch'); list.textContent = '';
   for (const k in KINDS) if (caught[k]) {
     const li = document.createElement('li'), c = document.createElement('canvas'), t = document.createElement('span'), b = document.createElement('b');
-    c.width = 192; c.height = 114; const x = c.getContext('2d'); x.translate(k === 'crab' ? 96 : 104, 57); paintFish(x, k, k === 'angel' ? 105 : 130, 1);
+    c.width = 192; c.height = 114; const x = c.getContext('2d'); x.translate(k === 'crab' ? 96 : 104, 57); paintFish(x, k, {angel:105, eel:85, bug:62}[k] || 130, 1);
     t.textContent = KINDS[k].name; b.textContent = caught[k]; li.append(c, t, b); list.append(li);
   }
   $('panel').scrollTop = 0;
@@ -569,7 +682,7 @@ $('cat').addEventListener('input', e => { set.cat = e.target.value; save(); });
 /* ---------- Start ---------- */
 addEventListener('resize', resize);
 resize();
-for (let i = 0; i < crowd(); i++) { const f = spawn(i ? pick(BAG) : 'tang'); f.x = W * ((i + .5) / crowd()) + rnd(-20, 20); }
+for (let i = 0; i < crowd(); i++) { const f = spawn(i ? pick(BAG) : 'tang'); f.x = W * ((i + .5) / crowd()); f.y = rnd(H * .2, H * .75); f.peek = 0; f.sc = 1; roam(f); }
 function start(d) {
   if (d && d.score > 0) { score = d.score; caught = d.caught || {}; left = d.left; oldBest = d.oldBest || 0; mode = 'pause'; }
   show(); requestAnimationFrame(t => { last = t; frame(t); });

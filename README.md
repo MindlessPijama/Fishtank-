@@ -18,11 +18,17 @@ To install it with its own icon and offline play, host the folder over HTTPS
 | Animal | Points |
 | --- | --- |
 | Yellow tang, clownfish, minnow | 1 |
-| Blue tang, angelfish | 2 |
+| Blue tang, angelfish, light bug, garden eel | 2 |
 | Pufferfish, crab | 3 |
 | Golden fish | 5 |
 
 Every 25 points brings in a shoal of minnows.
+
+## Behaviour
+
+Nothing swims off the edge of the screen, so a cat has no reason to look for it under
+the tablet. Animals come out of the castle door or holes in the sand and escape back
+into them. A paw that stays down pins its catch until it lifts (five seconds at most).
 
 ## Tuning
 
