@@ -18,11 +18,19 @@ To install it with its own icon and offline play, host the folder over HTTPS
 | Animal | Points |
 | --- | --- |
 | Yellow tang, clownfish, minnow | 1 |
-| Blue tang, angelfish, light bug, garden eel | 2 |
+| Blue tang, angelfish, light bug, garden eel, mousefish, flying fish, shrimp | 2 |
 | Pufferfish, crab | 3 |
 | Golden fish | 5 |
 
-Every 25 points brings in a shoal of minnows.
+In Aquarium mode, every 25 points brings in a shoal of minnows.
+
+## Games
+
+**Sound hunt** (the default) goes quiet, makes a noise in one hiding place, then sends
+out the small animal that made it. Sounds are synthesised in the browser and come from
+the matching side of the screen. The game counts which sounds bring a paw and plays
+those more often. You can add a recording of your voice, which is stored only in the
+browser. **Aquarium** is the calmer tank with bigger fish.
 
 ## Behaviour
 

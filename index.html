@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fishtank for cats</title>
-<meta name="claude:search" content="A full-screen aquarium game for cats on a tablet. Fish, a light bug, a crab and eels that pop out of the sand stay on the screen and hide in a cat-shaped castle; a paw can pin them down, and each catch adds to the score. A dark blue side panel sets the number of fish, speed, sound and session length. Also known as a cat game, cat fishing game or paw tapping game.">
+<meta name="claude:search" content="A full-screen aquarium game for cats on a tablet. In Sound hunt, something rustles, squeaks, chirps or buzzes in hiding, then a small animal scurries out to be caught; Aquarium mode has bigger fish, a crab and eels. Each catch adds to the score and nothing leaves the screen. A dark blue panel sets the game, sounds, speed and session length, and can add a recorded voice. Also known as a cat game, cat fishing game or paw tapping game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b4f96">
@@ -38,7 +38,7 @@ h1,#score,#play,#points{font-family:"Lilita One","Arial Rounded MT Bold",system-
 #panel{position:fixed;inset:0 auto 0 0;width:min(410px,50vw);background:var(--ink);overflow-y:auto;overscroll-behavior:contain;
  padding:calc(28px + env(safe-area-inset-top,0px)) 28px calc(24px + env(safe-area-inset-bottom,0px)) calc(28px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
 #panel>:first-child{margin-top:auto}#panel>:last-child{margin-bottom:auto}
-h1{font-size:clamp(36px,5.4vw,52px);line-height:1.02;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(34px,4vw,40px);line-height:1.02;margin:0;overflow-wrap:anywhere}
 p{margin:0}
 label,legend{font-weight:800;padding:0;margin-bottom:6px;display:block}
 input[type=text]{width:100%;height:48px;border:0;border-radius:12px;background:var(--field);color:#fff;font:700 17px "Nunito Sans",system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
@@ -50,8 +50,14 @@ fieldset{border:0;margin:0;padding:0}
 .seg b{display:grid;place-items:center;min-height:44px;border-radius:10px;font-weight:700}
 .seg :checked+b{background:#fff;color:var(--ink)}
 #opts{display:grid;gap:14px}
-#play{height:68px;flex:none;border:0;border-radius:18px;background:var(--aqua);color:var(--ink);font-size:30px;box-shadow:0 5px 0 #2b93b5}
-#play:active{transform:translateY(4px);box-shadow:0 1px 0 #2b93b5}
+.hint{font-size:14px;margin:-4px 0 8px;color:#c3d6ee}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chips button,#voice button{min-height:46px;border:0;border-radius:12px;background:var(--field);color:#fff;font:700 15px "Nunito Sans",system-ui,sans-serif;padding:4px 10px}
+.chips button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#voice{display:flex;gap:8px}#rec{flex:1}
+#fav{font-weight:700;color:#c3d6ee;margin-top:4px}
+#play{position:sticky;bottom:20px;z-index:1;height:68px;flex:none;border:0;border-radius:18px;background:var(--aqua);color:var(--ink);font-size:30px;box-shadow:0 5px 0 #2b93b5,0 -4px 0 14px var(--ink),0 22px 0 14px var(--ink)}
+#play:active{transform:translateY(4px);box-shadow:0 1px 0 #2b93b5,0 -8px 0 14px var(--ink),0 18px 0 14px var(--ink)}
 #again{min-height:44px;flex:none;border:0;background:none;color:#fff;font:800 16px "Nunito Sans",system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px}
 :focus-visible,.seg :focus-visible+b{outline:3px solid var(--sun);outline-offset:2px}
 input[type=text]:focus-visible{outline-offset:0}
@@ -85,12 +91,15 @@ details p+p{margin-top:10px}
 
 <main id="panel">
   <h1 id="title">Fishtank for cats</h1>
-  <p id="lede">Lay the tablet flat on the floor, press Play and tap a fish yourself to show how it’s done.</p>
-  <div id="result" hidden><div id="points">0</div><p id="best"></p></div>
+  <p id="lede">Lay the tablet flat on the floor with the sound on, press Play and step back.</p>
+  <div id="result" hidden><div id="points">0</div><p id="best"></p><p id="fav"></p></div>
   <ul id="catch" hidden></ul>
   <div id="opts">
     <div><label for="cat">Who’s playing?</label><input id="cat" type="text" maxlength="18" placeholder="Your cat’s name" autocomplete="off"></div>
-    <fieldset><legend>Fish</legend><div class="seg" data-k="fish"></div></fieldset>
+    <fieldset><legend>Game</legend><div class="seg" data-k="game"></div></fieldset>
+    <fieldset id="f-calls"><legend>Sounds</legend><p class="hint">Tap to hear one and switch it on or off. White means on.</p><div class="chips" id="calls"></div></fieldset>
+    <div id="f-voice"><p class="hint" id="vhint"></p><div id="voice"><button id="rec">Record your voice</button><button id="hear" hidden>Hear it</button><button id="drop" hidden>Remove</button></div><input id="vfile" type="file" accept="audio/*" hidden></div>
+    <fieldset id="f-fish"><legend>Fish</legend><div class="seg" data-k="fish"></div></fieldset>
     <fieldset><legend>Speed</legend><div class="seg" data-k="speed"></div></fieldset>
     <fieldset><legend>Play time</legend><div class="seg" data-k="mins"></div></fieldset>
     <fieldset><legend>Sound</legend><div class="seg" data-k="sound"></div></fieldset>
@@ -129,24 +138,31 @@ const KINDS = {
   gold:   {name:'Golden fish', pts:5, h:.44, size:.2,  v:1.9, odds:1, body:'#fff27a', fin:'#fffbe0', dorsal:.34, long:1, shiny:1},
   minnow: {name:'Minnow',      pts:1, h:.34, size:.11, v:1.5, odds:0, body:'#eafcff', fin:'#a9ecff', dorsal:.16, bands:[[.3,.95,'#7fd6ff',.35]]},
   crab:   {name:'Crab',        pts:3, h:.6,  size:.17, v:.8, odds:0},
+  mouse:  {name:'Mousefish',   pts:2, h:.6,  size:.105, v:1, odds:0},
+  bird:   {name:'Flying fish', pts:2, h:.7,  size:.11, v:1, odds:0},
+  shrimp: {name:'Shrimp',      pts:2, h:.6,  size:.1,  v:1, odds:0},
   bug:    {name:'Light bug',   pts:2, h:1,   size:.075, v:3.4, odds:0},
   eel:    {name:'Garden eel',  pts:2, h:1.1, size:.19, v:0,   odds:0}
 };
 const BAG = Object.keys(KINDS).flatMap(k => Array(KINDS[k].odds).fill(k));
 
 /* ---------- Settings and game state ---------- */
+const CALLS = {mouse:'Squeaks', bird:'Chirps', shrimp:'Crinkles', bug:'Buzzing'};      // each animal has its own sound
 const CHOICES = {
+  game:  [['hunt','Sound hunt'],['tank','Aquarium']],
   fish:  [['few','A few'],['some','Some'],['lots','Lots']],
   speed: [['lazy','Lazy'],['normal','Normal'],['zippy','Zippy']],
   mins:  [['5','5 min'],['10','10 min'],['0','No limit']],
   sound: [['on','On'],['off','Off']]
 };
 const KEY = 'fishtank-v1';
-const set = {cat:'', fish:'some', speed:'normal', mins:'10', sound:'on', best:0};
+const set = {calls:Object.keys(CALLS), like:{}, game:'hunt', cat:'', fish:'some', speed:'normal', mins:'10', sound:'on', best:0};
 try {
   const s = JSON.parse(localStorage.getItem(KEY)) || {};
   if (typeof s.cat === 'string') set.cat = s.cat.slice(0, 18);
   if (s.best > 0) set.best = s.best | 0;
+  if (Array.isArray(s.calls)) set.calls = s.calls.filter(k => k in CALLS);
+  for (const k in CALLS) if (s.like?.[k] > 0) set.like[k] = s.like[k] | 0;
   for (const k in CHOICES) if (CHOICES[k].some(c => c[0] === s[k])) set[k] = s[k];
 } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch {} };
@@ -154,6 +170,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } cat
 let mode = 'menu';                       // menu | play | pause | over
 let score = 0, caught = {}, left = 0, oldBest = 0;
 let fish = [], bits = [], clock = 0, idle = 0, shoalIn = 20, crabIn = 8, bugIn = 2, eelIn = 4, heroIn = 0, hero = null, dim = 0;
+const hunt = {s:'quiet', t:2, k:'mouse', spot:null, beat:0, call:1}, hunting = () => mode === 'play' && set.game === 'hunt';
 
 /* ---------- Stage ---------- */
 const cv = $('tank'), g = cv.getContext('2d');
@@ -259,6 +276,9 @@ function paintFish(c, k, L, ph, puff = 0) {
   const s = KINDS[k];
   if (k === 'crab') return paintCrab(c, L, ph);
   if (k === 'bug') return paintBug(c, L, ph);
+  if (k === 'mouse') return paintMouse(c, L, ph);
+  if (k === 'bird') return paintBird(c, L, ph);
+  if (k === 'shrimp') return paintShrimp(c, L, ph);
   if (k === 'eel') return paintEel(c, L, ph, 1);
   const hh = L * s.h / 2 * (1 + puff * .75), wave = L * .045;
   const off = u => wave * u * u * 1.6 * Math.sin(ph - u * 2.6);
@@ -334,6 +354,34 @@ function paintCrab(c, L, ph) {
   c.strokeStyle = '#7a3a00'; c.lineWidth = L * .015; c.beginPath(); c.arc(0, -R * .1, R * .25, .4, Math.PI - .4); c.stroke();
 }
 
+function eye(c, x, y, q) { c.fillStyle = '#0b1530'; c.beginPath(); c.arc(x, y, q, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + q * .3, y - q * .35, q * .35, 0, TAU); c.fill(); }
+function paintMouse(c, L, ph) {
+  c.lineCap = 'round'; c.strokeStyle = '#ffc3b5'; c.lineWidth = L * .05; c.beginPath();
+  for (let i = 0; i <= 10; i++) c.lineTo(-L * .22 - i * L * .042, Math.sin(ph - i * .55) * L * .011 * i); c.stroke();
+  const ty = Math.sin(ph - 5.5) * L * .11; c.fillStyle = '#ffc3b5'; c.beginPath(); c.moveTo(-L * .6, ty); c.lineTo(-L * .8, ty - L * .13); c.lineTo(-L * .74, ty); c.lineTo(-L * .8, ty + L * .13); c.closePath(); c.fill();
+  c.fillStyle = '#b9c9de'; c.beginPath(); c.ellipse(L * .1, -L * .23, L * .13, L * .15, -.3, 0, TAU); c.fill();
+  c.fillStyle = '#f4f8ff'; c.beginPath(); c.moveTo(L * .5, L * .05); c.bezierCurveTo(L * .28, -L * .34, -L * .3, -L * .38, -L * .34, 0); c.bezierCurveTo(-L * .3, L * .32, L * .25, L * .3, L * .5, L * .05); c.fill();
+  c.fillStyle = '#c4d3e6'; c.beginPath(); c.moveTo(L * .47, L * .07); c.bezierCurveTo(L * .2, L * .13, -L * .2, L * .13, -L * .33, L * .06); c.bezierCurveTo(-L * .25, L * .32, L * .25, L * .28, L * .47, L * .07); c.fill();
+  c.fillStyle = '#dce7f5'; c.beginPath(); c.arc(-L * .02, -L * .24, L * .16, 0, TAU); c.fill(); c.fillStyle = '#ffb3a3'; c.beginPath(); c.arc(-L * .01, -L * .23, L * .1, 0, TAU); c.fill();
+  eye(c, L * .25, -L * .07, L * .05); c.fillStyle = '#ff8f7d'; c.beginPath(); c.arc(L * .49, L * .04, L * .04, 0, TAU); c.fill();
+  c.strokeStyle = '#ffffffcc'; c.lineWidth = L * .012; for (const a of [-.35, 0, .35]) { c.beginPath(); c.moveTo(L * .4, L * .07); c.lineTo(L * .36 + Math.cos(a + 1.1) * L * .2, L * .07 + Math.sin(a + 1.1) * L * .2); c.stroke(); }
+}
+function paintBird(c, L, ph) {
+  const f = Math.sin(ph * 1.6);
+  c.fillStyle = '#7fd6ff'; c.beginPath(); c.moveTo(-L * .28, 0); c.lineTo(-L * .58, -L * .2); c.lineTo(-L * .47, 0); c.lineTo(-L * .58, L * .2); c.closePath(); c.fill();
+  c.fillStyle = '#ffd42e'; c.beginPath(); c.moveTo(L * .16, -L * .05); c.quadraticCurveTo(-L * .05, -L * .6 * f - L * .1, -L * .36, -L * .5 * f); c.quadraticCurveTo(-L * .2, -L * .1 * f, -L * .12, 0); c.closePath(); c.fill();
+  c.fillStyle = '#eafaff'; c.beginPath(); c.moveTo(L * .45, 0); c.bezierCurveTo(L * .3, -L * .26, -L * .1, -L * .2, -L * .36, 0); c.bezierCurveTo(-L * .1, L * .22, L * .3, L * .24, L * .45, 0); c.fill();
+  c.fillStyle = '#ffb400'; c.beginPath(); c.moveTo(L * .42, -L * .06); c.lineTo(L * .6, L * .02); c.lineTo(L * .42, L * .07); c.closePath(); c.fill();
+  c.fillStyle = '#fff27a'; c.beginPath(); c.moveTo(L * .12, L * .03); c.quadraticCurveTo(-L * .08, -L * .45 * f, -L * .3, -L * .36 * f + L * .04); c.quadraticCurveTo(-L * .18, L * .08, -L * .04, L * .1); c.closePath(); c.fill();
+  eye(c, L * .29, -L * .05, L * .05);
+}
+function paintShrimp(c, L, ph) {
+  c.lineCap = 'round'; c.strokeStyle = '#ffe98f'; c.lineWidth = L * .025;
+  for (const k of [-.3, .1]) { c.beginPath(); c.moveTo(L * .38, -L * .05); c.quadraticCurveTo(L * .5, -L * .35 + k * L, L * .1, -L * .5 + k * L * .5 + Math.sin(ph) * L * .05); c.stroke(); }
+  for (let i = 0; i < 5; i++) { const x = L * (.22 - i * .1); c.beginPath(); c.moveTo(x, L * .08); c.lineTo(x + Math.sin(ph * 1.5 + i) * L * .07, L * .3); c.stroke(); }
+  for (let i = 6; i >= 0; i--) { const q = i / 6, a = q * 1.7 + Math.sin(ph) * .12; c.fillStyle = i % 2 ? '#ffd45c' : '#fff3b8'; c.beginPath(); c.ellipse(L * .2 - Math.sin(a) * L * .5, L * .02 + (1 - Math.cos(a)) * L * .22, L * (.18 - q * .06), L * (.2 - q * .1), -a, 0, TAU); c.fill(); }
+  c.fillStyle = '#fff3b8'; c.beginPath(); c.ellipse(L * .28, 0, L * .2, L * .14, 0, 0, TAU); c.fill(); eye(c, L * .38, -L * .06, L * .055);
+}
 function paintBug(c, L, ph) {
   const q = c.createRadialGradient(0, 0, L * .1, 0, 0, L);
   q.addColorStop(0, '#fffbd0'); q.addColorStop(.35, '#ffe14acc'); q.addColorStop(1, '#ffe14a00');
@@ -395,11 +443,83 @@ function stepEel(f, dt) {
   return !(gone && f.up < .03);
 }
 function flee(f, x, y) {                 // a near miss makes prey bolt a short way
+  if (f.prey) {                          // each miss tires it a little, so every hunt can be won
+    if (f.home) return; f.tired = Math.max(.35, f.tired * .8);
+    const a = Math.atan2(f.y - y, f.x - x) + rnd(-.5, .5); return runPrey(f, f.x + Math.cos(a) * U * .28, f.y + Math.sin(a) * U * .28);
+  }
   const a = Math.atan2(f.y - y, f.x - x), d = U * .3, m = f.L * .65;
   f.gx = clamp(f.x + Math.cos(a) * d, m, W - m); if (f.k !== 'crab') f.gy = clamp(f.y + Math.sin(a) * d, H * .18, H * .74);
   f.mood = 'dart'; f.t = .45;
 }
+/* Sound hunt: quiet, then a noise from one hiding place, then the animal that made it. Noise only ever
+   comes with movement and from the right side of the screen, so ears lead eyes to the same spot. */
+const PADS = [[.27, .13], [.64, .11]];
+const spots = () => [[W * .16, H * .84], [W * .9, H * .84], ...HOLES.map(h => [W * h, holeY(H) - U * .015]), door(), ...PADS.map(p => [W * p[0], H * p[1]])];
+function pickCall() {                    // favours whatever has drawn a paw before, but keeps mixing
+  const on = set.calls.length ? set.calls : Object.keys(CALLS), w = on.map(k => (1 + Math.min(set.like[k] || 0, 12) * .25) * (k === hunt.k && on.length > 1 ? .4 : 1));
+  let q = Math.random() * w.reduce((a, b) => a + b, 0); return on.find((k, i) => (q -= w[i]) < 0) || on[0];
+}
+function call() { say(W / 2); voice ? playVoice() : SOUND.shake(); }
+function emerge() {
+  hunt.s = 'out';
+  return spawn(hunt.k, {prey: true, x: hunt.spot[0], y: hunt.spot[1], sc: .5, peek: 0, life: rnd(13, 20), rest: 0, run: 0, tired: 1, gx: hunt.spot[0], gy: hunt.spot[1]});
+}
+function stepHunt(dt) {
+  hunt.call -= dt; hunt.shake = Math.max(0, (hunt.shake || 0) - dt);
+  if (hunt.s === 'quiet') {
+    if (hunt.call < 0 && (idle > 25 || hunt.call < -900)) { call(); hunt.call = 45; hunt.t = Math.max(hunt.t, 2.2); }
+    if ((hunt.t -= dt) > 0) return;
+    const old = hunt.spot; hunt.k = pickCall();
+    hunt.spot = pick(spots().filter(p => !old || Math.hypot(p[0] - old[0], p[1] - old[1]) > U * .2));
+    hunt.s = 'tell'; hunt.liked = false; hunt.t = rnd(2.4, 4); hunt.beat = 0;
+  } else if (hunt.s === 'tell') {
+    if ((hunt.beat -= dt) < 0) {
+      hunt.beat = rnd(.8, 1.3); hunt.shake = .45; const [x, y] = hunt.spot;
+      say(x); SOUND.rustle(); if (hunt.t < 2.6) SOUND[hunt.k](.35);
+      for (let i = 0; i < 5; i++) add('bubble', x + rnd(-1, 1) * U * .03, y, {vx: rnd(-40, 40), vy: rnd(-70, -10), r: rnd(2, 6), life: rnd(.6, 1.2)});
+    }
+    if ((hunt.t -= dt) < 0) emerge();
+  } else if (!fish.some(f => f.prey)) { hunt.s = 'quiet'; hunt.t = rnd(1.6, 3.6); }
+}
+function runPrey(f, gx, gy) {            // one scurry, with its noise
+  const m = f.L * .8; f.gx = clamp(gx, m, W - m); f.gy = clamp(gy, H * .15, H * .92);
+  f.run = 1.2; f.rest = Math.random() < .3 ? rnd(1, 2) : rnd(.25, .8); f.sq = .5;
+  say(f.x); SOUND[f.k](clamp(Math.hypot(f.gx - f.x, f.gy - f.y) / (U * .8), .2, .6));
+}
+function stepPrey(f, dt) {
+  f.life -= dt; f.ph += dt * (f.hit ? 30 : f.run > 0 ? 24 : 3);
+  if (f.hit) {
+    f.hit += dt; const p = paws.get(f.held);
+    if (f.hit < .8 || (p && f.hit < 5)) {
+      if (p) { const m = f.L * .6, q = Math.min(1, dt * 12); f.x += (clamp(p[0], m, W - m) - f.x) * q; f.y += (clamp(p[1], m, H - m) - f.y) * q; }
+      f.tilt = Math.sin(f.hit * 40) * .3; f.vx = f.vy = 0;
+      if ((f.sq = (f.sq || .5) - dt) < 0) { f.sq = .55; say(f.x); SOUND.squeak(); SOUND[f.k](.15); }
+      return true;
+    }
+  }
+  if (!f.home && (f.hit || f.life < 0 || !hunting())) {
+    const c = spots().sort((a, b) => Math.hypot(a[0] - f.x, a[1] - f.y) - Math.hypot(b[0] - f.x, b[1] - f.y));
+    [f.gx, f.gy] = f.hit ? c[0] : pick(c.slice(0, 3)); f.home = true; f.run = 9; if (hunting()) { say(f.x); SOUND[f.k](.4); }
+  }
+  const ex = f.gx - f.x, ey = f.gy - f.y, d = Math.hypot(ex, ey);
+  if (f.run > 0) {
+    f.run -= dt;
+    const v = Math.min(U * .95 * PACE[set.speed] * f.tired * (f.home ? 1.1 : 1), d / dt * .5 + 20), a = Math.sin(clock * 27) * .35 * Math.min(1, d / (U * .1));
+    if (d > 1) { const c = Math.cos(a), s = Math.sin(a), nx = ex / d, ny = ey / d; f.vx = (nx * c - ny * s) * v; f.vy = (nx * s + ny * c) * v; f.x += f.vx * dt; f.y += f.vy * dt; if (Math.abs(ex) > 3) f.dir = Math.sign(ex); f.tilt = clamp(Math.atan2(ey, Math.abs(ex) + 1), -1.1, 1.1) * .8; }
+    if (Math.random() < dt * 16) add('bubble', f.x, f.y, {vx: 0, vy: 0, r: rnd(1.5, 4), life: .7});
+    if (d < 7) { if (f.home) return false; f.run = 0; }
+  } else {
+    f.tilt *= 1 - Math.min(1, dt * 8);
+    if ((f.sq -= dt) < 0) { f.sq = rnd(.35, .9); f.x += rnd(-1, 1) * f.L * .06; }        // a twitch while it freezes
+    if ((f.rest -= dt) < 0) { const a = rnd(0, TAU), l = U * rnd(.16, .5); runPrey(f, f.x + Math.cos(a) * l + (W / 2 - f.x) * .35, f.y + Math.sin(a) * l + (H / 2 - f.y) * .35); }
+  }
+  if (!f.home) { const m = f.L * .7; f.x = clamp(f.x, m, W - m); f.y = clamp(f.y, H * .1, H * .94); }
+  f.face += (f.dir - f.face) * Math.min(1, dt * 20);
+  f.sc += ((f.home ? clamp(d / (U * .08), .35, 1) : 1) - f.sc) * Math.min(1, dt * 10);
+  return true;
+}
 function stepFish(f, dt) {
+  if (f.prey) return stepPrey(f, dt);
   if (f.k === 'eel') return stepEel(f, dt);
   const [dx, dy] = door(), pace = PACE[set.speed], bug = f.k === 'bug';
   f.t -= dt; f.life -= dt;
@@ -496,27 +616,35 @@ let ac = null, out = null;
 function wakeSound() {
   if (set.sound !== 'on') return;
   try {
-    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .22; out.connect(ac.destination); }
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .5; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 12; out.connect(lim).connect(ac.destination); }
     ac.resume()?.catch(() => {});
   } catch { ac = null; }
 }
+let pan = 0;
+const say = x => { pan = clamp((x / W - .5) * 1.8, -.9, .9); };           // where the next sounds come from
+function via(node) { if (!ac.createStereoPanner) return node.connect(out); const p = ac.createStereoPanner(); p.pan.value = pan; node.connect(p).connect(out); }
 function tone(f0, f1, at, len, vol = 1, type = 'sine') {
   if (!ac || ac.state !== 'running' || set.sound !== 'on') return;
   const t = ac.currentTime + at, o = ac.createOscillator(), a = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
   a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(vol, t + len * .15); a.gain.exponentialRampToValueAtTime(.0001, t + len);
-  o.connect(a).connect(out); o.start(t); o.stop(t + len + .02);
+  o.connect(a); via(a); o.start(t); o.stop(t + len + .02);
 }
 let noise = null;
-function hiss(at, len, freq) {           // tiny scratch, like something moving in dry leaves
+function hiss(at, len, freq, vol = .9) {           // tiny scratch, like something moving in dry leaves
   if (!ac || ac.state !== 'running' || set.sound !== 'on') return;
   if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd(-1, 1); }
   const t = ac.currentTime + at, n = ac.createBufferSource(), b = ac.createBiquadFilter(), a = ac.createGain();
   n.buffer = noise; b.type = 'bandpass'; b.frequency.value = freq; b.Q.value = 1.5;
-  a.gain.setValueAtTime(.9, t); a.gain.exponentialRampToValueAtTime(.001, t + len);
-  n.connect(b).connect(a).connect(out); n.start(t); n.stop(t + len + .01);
+  a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.001, t + len);
+  n.connect(b).connect(a); via(a); n.start(t, Math.random() * .15); n.stop(t + len + .01);
 }
 const SOUND = {
+  mouse: len => { for (let t = 0; t < len; t += rnd(.045, .08)) hiss(t, .02, rnd(3500, 9000), rnd(.5, 1.3)); for (let i = 0, t = rnd(0, .08); i < 1 + len * 5; i++, t += rnd(.09, .2)) { const f = rnd(3800, 6200); tone(f, f * rnd(1.2, 1.6), t, rnd(.04, .08), .5); } },
+  bird: len => { const f = rnd(3000, 4200), n = 2 + len * 12 | 0; for (let i = 0; i < n; i++) tone(f * (1 + i % 3 * .18), f * (1.5 - i % 2 * .55), i * .075, .055, .55); },
+  shrimp: len => { for (let i = 0; i < 6 + len * 45; i++) hiss(rnd(0, len + .1), rnd(.006, .03), rnd(1800, 9500), rnd(.4, 1.8)); },
+  bug: len => { const f = rnd(170, 230); for (let t = 0; t < len; t += .042) { tone(f, f * rnd(1.05, 1.3), t, .04, .5, 'sawtooth'); hiss(t, .025, 5200, .35); } },
+  shake: () => { for (let k = 0; k < 3; k++) for (let i = 0; i < 14; i++) hiss(k * .3 + rnd(0, .13), .022, rnd(1300, 3800), rnd(.6, 1.7)); },     // a bag of treats
   catch: p => { tone(260 + p * 40, 900 + p * 90, 0, .13); for (let i = 0; i < p; i++) tone(1300 + i * 260, 1700 + i * 260, .1 + i * .075, .09, .45, 'triangle'); },
   squeak: () => { const f = rnd(2300, 3000); tone(f, f * 1.45, 0, .07, .4, 'triangle'); tone(f * 1.4, f, .08, .06, .3, 'triangle'); },
   rustle: () => { for (let i = 0; i < 5; i++) hiss(i * .07 + rnd(0, .03), .035, rnd(4500, 8000)); },
@@ -525,15 +653,64 @@ const SOUND = {
   puff: () => tone(110, 420, 0, .35, .5, 'triangle')
 };
 
+/* ---------- Your voice: kept in this browser only ---------- */
+let voice = null, voiceBuf = null;
+function store(act, val) {
+  return new Promise((ok, no) => {
+    const q = indexedDB.open('fishtank', 1); q.onupgradeneeded = () => q.result.createObjectStore('v'); q.onerror = () => no(q.error);
+    q.onsuccess = () => { const t = q.result.transaction('v', act === 'get' ? 'readonly' : 'readwrite'), o = t.objectStore('v'), w = act === 'get' ? o.get('voice') : act === 'put' ? o.put(val, 'voice') : o.delete('voice'); t.oncomplete = () => { q.result.close(); ok(w.result); }; t.onerror = () => no(t.error); };
+  });
+}
+async function playVoice() {
+  if (!ac || !voice || set.sound !== 'on') return;
+  try {
+    if (!voiceBuf) voiceBuf = await new Promise((ok, no) => ac.decodeAudioData(voice.slice(0), ok, no));
+    const n = ac.createBufferSource(), a = ac.createGain(); n.buffer = voiceBuf; a.gain.value = 2.4; n.connect(a).connect(out); n.start(0, 0, 6);
+  } catch {}
+}
+function drawVoice(msg) {
+  $('rec').textContent = voice ? 'Replace your voice' : canRec ? 'Record your voice' : 'Add a voice recording';
+  $('hear').hidden = $('drop').hidden = !voice;
+  $('vhint').textContent = msg || (voice ? 'Your voice calls your cat when they wander off. It stays on this tablet.' : 'Call your cat the way you do at dinner time. The game plays it when they wander off.');
+}
+async function keepVoice(buf) {
+  wakeSound();
+  try {
+    const A = ac || new (window.AudioContext || window.webkitAudioContext)();
+    voiceBuf = await new Promise((ok, no) => A.decodeAudioData(buf.slice(0), ok, no));
+  } catch { return drawVoice('That recording can’t be played here. Try another one.'); }
+  voice = buf; let kept = true; try { await store('put', buf); } catch { kept = false; }
+  drawVoice(kept ? '' : 'Ready for now, but this browser won’t keep it after you close the game.'); playVoice();
+}
+let canRec = false, recOn = false;
+try { canRec = window.top === window && !!navigator.mediaDevices?.getUserMedia && !!window.MediaRecorder; } catch {}
+$('rec').onclick = async () => {
+  if (recOn) return;
+  if (!canRec) return $('vfile').click();
+  recOn = true;
+  try {
+    const mic = await navigator.mediaDevices.getUserMedia({audio: true}), parts = [], m = new MediaRecorder(mic);
+    m.ondataavailable = e => parts.push(e.data);
+    m.onstop = async () => { mic.getTracks().forEach(t => t.stop()); recOn = false; keepVoice(await new Blob(parts, {type: m.mimeType}).arrayBuffer()); };
+    m.start(); $('rec').textContent = 'Listening for 3 seconds…'; setTimeout(() => m.stop(), 3000);
+  } catch { recOn = canRec = false; drawVoice('The microphone isn’t available. You can add a recording from your files instead.'); }
+};
+$('vfile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) keepVoice(await f.arrayBuffer()); };
+$('hear').onclick = () => { wakeSound(); playVoice(); };
+$('drop').onclick = async () => { voice = voiceBuf = null; try { await store('delete'); } catch {} drawVoice(); };
+(async () => { try { voice = (await store('get')) || null; } catch {} drawVoice(); })();
+
 /* ---------- Paws ---------- */
 function reach(f, x, y, pad) {
   if (f.k === 'eel') { const h = f.L * f.up, top = holeY(H) - h; return f.up < .2 || y < top - pad - f.L * .1 || y > holeY(H) + pad ? 9 : Math.abs(x - f.x) / (f.L * .25 + pad); }
   const dx = (x - f.x) / (f.L * .55 + pad), dy = (y - f.y) / (f.L * KINDS[f.k].h * .5 + pad); return dx * dx + dy * dy; }
 function paw(x, y, size, fresh, id) {
-  idle = 0;
+  idle = 0; say(x);
+  if (hunting() && hunt.s !== 'quiet' && fresh && !hunt.liked) { hunt.liked = true; set.like[hunt.k] = (set.like[hunt.k] || 0) + 1; save(); }   // learns which sounds bring a paw
   const pad = 14 + clamp(size / 2 || 0, 0, 34);
+  if (hunting() && hunt.s === 'tell' && Math.hypot(x - hunt.spot[0], y - hunt.spot[1]) < U * .12) return grab(emerge(), x, y, id);              // pounced on the noise itself: that wins
   let best = null, d = 1;
-  for (const f of fish) if (!f.hit) { const q = reach(f, x, y, pad); if (q < d) { d = q; best = f; } }
+  for (const f of fish) if (!f.hit) { const q = reach(f, x, y, pad + (f.prey ? U * .025 : 0)); if (q < d) { d = q; best = f; } }
   if (best) return grab(best, x, y, id);
   for (const f of fish) if (!f.hit && f.k !== 'eel' && !(f.peek > 0) && Math.hypot(f.x - x, f.y - y) < U * .22) flee(f, x, y);
   if (fresh) { add('ring', x, y, {r: U * .09, life: .7}); burst(x, y, 3, U * .04); if (mode === 'play') SOUND.miss(); }
@@ -547,7 +724,7 @@ function grab(f, x, y, id) {
   add('text', f.x, f.y - f.L * .2, {text: '+' + s.pts, r: U * (.055 + s.pts * .006), life: 1.1});
   SOUND.catch(s.pts); SOUND.squeak(); if (f.k === 'puffer') SOUND.puff();
   drawScore(1);
-  if ((before / 25 | 0) < (score / 25 | 0)) shoal();       // every 25 points: a whole shoal swims in
+  if (!hunting() && (before / 25 | 0) < (score / 25 | 0)) shoal();       // every 25 points: a whole shoal swims in
 }
 function drawScore(pop) {
   const e = $('score'); e.textContent = score;
@@ -569,14 +746,18 @@ for (const n of ['gesturestart', 'contextmenu', 'dblclick', 'dragstart']) docume
 function step(dt) {
   clock += dt;
   fish = fish.filter(f => stepFish(f, dt)); bits = bits.filter(b => stepBit(b, dt));
-  const over = mode === 'over';
-  if (!over && fish.filter(f => KINDS[f.k].odds && !f.hit).length < crowd() && !fish.some(f => f.peek > 0) && Math.random() < dt * 1.5) spawn(pick(BAG));
-  if (!over && (crabIn -= dt) < 0) { crabIn = rnd(18, 32); spawn('crab'); }
-  if (!over && (shoalIn -= dt) < 0) { shoalIn = rnd(28, 45); shoal(); }
+  const over = mode === 'over', quiet = over || hunting(), many = hunting() ? 2 : crowd();
+  if (!over && fish.filter(f => KINDS[f.k].odds && !f.hit).length < many && !fish.some(f => f.peek > 0) && Math.random() < dt * 1.5) spawn(pick(BAG));
+  if (!quiet && (crabIn -= dt) < 0) { crabIn = rnd(18, 32); spawn('crab'); }
+  if (!quiet && (shoalIn -= dt) < 0) { shoalIn = rnd(28, 45); shoal(); }
   if (Math.random() < dt * .9) add('bubble', castle.x + rnd(-6, 6), castle.y + castle.s * .92, {vx: 0, vy: -20, r: rnd(4, 11), life: rnd(4, 6)});
   for (const f of fish) if (KINDS[f.k].shiny && Math.random() < dt * 9) add('star', f.x + rnd(-.5, .5) * f.L, f.y + rnd(-.3, .3) * f.L, {r: U * .016, life: .7});
   if (mode !== 'play') return;
   idle += dt;
+  if (hunting()) stepHunt(dt); else tease(dt);
+  if (set.mins !== '0' && (left -= dt) <= 0) finish();
+}
+function tease(dt) {                     // Aquarium mode
   if ((bugIn -= dt) < 0) { bugIn = rnd(9, 16); if (!fish.some(f => f.k === 'bug')) { spawn('bug', {life: rnd(14, 22), peek: .6}); SOUND.rustle(); } }
   if ((eelIn -= dt) < 0) { eelIn = rnd(4, 9); eel(); }
   const free = fish.filter(f => !f.hit && !f.home && !(f.peek > 0) && KINDS[f.k].odds);
@@ -585,7 +766,14 @@ function step(dt) {
     idle = 0; const f = pick(free);
     if (f) { hero = f; heroIn = 6; f.mood = 'lure'; f.t = 3.6; f.gx = W * rnd(.4, .6); f.gy = H * rnd(.4, .6); SOUND.lure(); SOUND.rustle(); }
   }
-  if (set.mins !== '0' && (left -= dt) <= 0) finish();
+}
+function drawOne(f) {
+  if (f.k === 'eel') return;
+  g.save(); g.translate(f.x, f.y);
+  if (f.prey) { const q = g.createRadialGradient(0, 0, 0, 0, 0, f.L * 1.5); q.addColorStop(0, '#9fe9ff66'); q.addColorStop(1, '#9fe9ff00'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, f.L * 1.5, 0, TAU); g.fill(); }
+  const z = f.sc * (f.hit ? 1 + .18 * Math.max(0, Math.sin(Math.min(f.hit / .3, 1) * Math.PI)) : 1);
+  const turn = Math.abs(f.face) < .2 ? .2 * f.dir : f.face;             // swings round instead of flipping
+  g.scale(f.k === 'crab' ? z : turn * z, z); g.rotate(f.tilt); paintFish(g, f.k, f.L, f.ph, f.puff); g.restore();
 }
 function paint() {
   g.drawImage(scene, 0, 0, W, H);
@@ -595,20 +783,26 @@ function paint() {
     g.globalAlpha = .1 + .05 * Math.sin(t * .5 + i * 1.8); g.fillStyle = '#eaffff';
     g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w * 2 - W * .14, H * .9); g.lineTo(x - W * .2, H * .9); g.fill();
   }
-  dim += ((mode === 'play' ? .42 : 0) - dim) * .04;                    // darker water in play, so prey stands out
+  const night = hunting(); dim += ((night ? .7 : mode === 'play' ? .42 : 0) - dim) * .04;                    // darker water in play, so prey stands out
+  const back = f => night && !f.prey && !f.hit;
+  for (const f of fish) if (back(f)) drawOne(f);                       // in the hunt, big fish are only shadows behind
   g.globalAlpha = dim; g.fillStyle = '#04193d'; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   for (const h of HOLES) { g.fillStyle = '#7d6636'; g.beginPath(); g.ellipse(W * h, holeY(H), U * .036, U * .012, 0, 0, TAU); g.fill(); }
   for (const f of fish) if (f.k === 'eel') { g.save(); g.translate(f.x, f.y); paintEel(g, f.L, f.ph, f.up); g.restore(); }
-  for (const f of fish) if (f.k !== 'eel') {
-    g.save(); g.translate(f.x, f.y);
-    const z = f.sc * (f.hit ? 1 + .18 * Math.max(0, Math.sin(Math.min(f.hit / .3, 1) * Math.PI)) : 1);
-    const turn = Math.abs(f.face) < .2 ? .2 * f.dir : f.face;           // swings round instead of flipping
-    g.scale(f.k === 'crab' ? z : turn * z, z); g.rotate(f.tilt); paintFish(g, f.k, f.L, f.ph, f.puff); g.restore();
+  if (night) for (const [i, p] of PADS.entries()) {                    // floating leaves, a hiding place at the far side
+    const near = hunt.shake > 0 && hunt.spot && Math.abs(hunt.spot[0] - W * p[0]) < 5 && hunt.spot[1] < H * .3 ? Math.sin(clock * 40) * U * .006 : 0;
+    for (let j = 0; j < 4; j++) { g.fillStyle = j % 2 ? '#14614f' : '#1b7a62'; g.beginPath(); g.ellipse(W * p[0] + (j - 1.5) * U * .038 + near, H * p[1] + (j % 2 - .5) * U * .02 + Math.sin(t + i + j) * 3, U * .045, U * .02, (j - 1.5) * .25, 0, TAU); g.fill(); }
   }
+  for (const f of fish) if (f.k !== 'eel' && !back(f)) drawOne(f);
   for (const w of weeds) {
-    g.fillStyle = w.col; g.beginPath(); const l = [], r = [];
-    for (let i = 0; i <= 12; i++) { const q = i / 12, x = w.x + Math.sin(t * .9 + w.p + q * 4) * w.w * 1.3 * q, ww = w.w * (1 - q * q) * Math.min(1, .15 + q * 5) * (.75 + .35 * Math.sin(q * 16)) + 1; l.push([x - ww, w.y - w.h * q]); r.unshift([x + ww, w.y - w.h * q]); }
+    const jig = night && hunt.shake > 0 && Math.abs(hunt.spot[0] - w.x) < U * .12 ? Math.sin(clock * 38 + w.p) * w.w * .7 : 0;
+    g.fillStyle = night ? (w.col === '#1f8f6d' ? '#0f4f45' : '#17695a') : w.col; g.beginPath(); const l = [], r = [];
+    for (let i = 0; i <= 12; i++) { const q = i / 12, x = w.x + Math.sin(t * .9 + w.p + q * 4) * w.w * 1.3 * q + jig * q, ww = w.w * (1 - q * q) * Math.min(1, .15 + q * 5) * (.75 + .35 * Math.sin(q * 16)) + 1; l.push([x - ww, w.y - w.h * q]); r.unshift([x + ww, w.y - w.h * q]); }
     for (const p of [...l, ...r]) g.lineTo(...p); g.fill();
+  }
+  if (night && hunt.s === 'tell' && hunt.t < 2.2 && Math.sin(clock * 2.3) > -.8) {      // two eyes in the dark
+    const [x, y] = hunt.spot, e = U * .012;
+    for (const k of [-1, 1]) { g.fillStyle = '#fff6b0'; g.beginPath(); g.arc(x + k * e * 1.4, y - e, e, 0, TAU); g.fill(); g.fillStyle = '#04193d'; g.beginPath(); g.arc(x + k * e * 1.4 + Math.sin(clock * 5) * e * .3, y - e, e * .5, 0, TAU); g.fill(); }
   }
   for (const b of bits) paintBit(b);
 }
@@ -627,10 +821,12 @@ function goFull() {
   const d = document.documentElement;
   try { (d.requestFullscreen || d.webkitRequestFullscreen)?.call(d, {navigationUI: 'hide'})?.catch?.(() => {}); } catch {}
 }
-function reset() { score = 0; caught = {}; left = +set.mins * 60; oldBest = set.best; }
+function reset() { score = 0; caught = {}; left = +set.mins * 60; oldBest = set.best; hunt.s = 'quiet'; hunt.t = 2.4; hunt.call = -999; hunt.spot = null; }
 function play(fresh) {
   if (fresh) reset();
-  document.activeElement?.blur(); mode = 'play'; idle = 0; wakeSound(); goFull(); stayAwake(); show();
+  document.activeElement?.blur(); mode = 'play'; idle = 0; hero = null;
+  if (set.game === 'hunt') { let n = 0; for (const f of fish) if (!f.prey && (!KINDS[f.k].odds || n++ > 1)) f.life = 0; }        // clear the tank for the hunt
+  wakeSound(); goFull(); stayAwake(); show();
 }
 function stop(to) {
   mode = to; paws.clear(); lock?.release?.().catch(() => {}); lock = null;
@@ -647,7 +843,7 @@ function show() {
   drawScore(); if (on) return;
   const n = Object.values(caught).reduce((a, b) => a + b, 0);
   $('title').textContent = menu ? 'Fishtank for cats' : `${name || 'Your cat'} made ${n} ${n === 1 ? 'catch' : 'catches'}`;
-  $('lede').textContent = menu ? 'Lay the tablet flat on the floor, press Play and tap a fish yourself to show how it’s done.'
+  $('lede').textContent = menu ? 'Lay the tablet flat on the floor with the sound on, press Play and step back.'
     : mode === 'over' ? 'Time for a treat or a toy they can hold. Cats settle better when the hunt ends with a real catch.'
     : set.mins === '0' ? 'Paused.' : `Paused with ${Math.max(1, Math.ceil(left / 60))} min left.`;
   $('points').textContent = score;
@@ -655,9 +851,11 @@ function show() {
   const list = $('catch'); list.textContent = '';
   for (const k in KINDS) if (caught[k]) {
     const li = document.createElement('li'), c = document.createElement('canvas'), t = document.createElement('span'), b = document.createElement('b');
-    c.width = 192; c.height = 114; const x = c.getContext('2d'); x.translate(k === 'crab' ? 96 : 104, 57); paintFish(x, k, {angel:105, eel:85, bug:62}[k] || 130, 1);
+    c.width = 192; c.height = 114; const x = c.getContext('2d'); x.translate(k === 'crab' ? 96 : 104, 57); paintFish(x, k, {angel:105, eel:85, bug:62, mouse:115, bird:120, shrimp:125}[k] || 130, 1);
     t.textContent = KINDS[k].name; b.textContent = caught[k]; li.append(c, t, b); list.append(li);
   }
+  const top = Object.keys(CALLS).sort((a, b) => (set.like[b] || 0) - (set.like[a] || 0))[0];
+  $('fav').textContent = set.like[top] > 2 ? `Best sound so far: ${CALLS[top].toLowerCase()}. The game plays it more often.` : '';
   $('panel').scrollTop = 0;
 }
 $('play').onclick = () => { if (performance.now() < guard) return; if (mode === 'over') { mode = 'menu'; show(); } else play(mode === 'menu'); };
@@ -674,8 +872,17 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 for (const box of document.querySelectorAll('.seg')) {
   const k = box.dataset.k;
   box.innerHTML = CHOICES[k].map(([v, l]) => `<label><input type="radio" name="${k}" id="${k}-${v}" value="${v}"${set[k] === v ? ' checked' : ''}><b>${l}</b></label>`).join('');
-  box.addEventListener('change', e => { set[k] = e.target.value; save(); });
+  box.addEventListener('change', e => { set[k] = e.target.value; save(); drawGame(); });
 }
+function drawGame() { const h = set.game === 'hunt'; $('f-calls').hidden = $('f-voice').hidden = !h; $('f-fish').hidden = h; }
+drawGame();
+$('calls').innerHTML = Object.entries(CALLS).map(([k, l]) => `<button id="call-${k}" data-k="${k}" aria-pressed="${set.calls.includes(k)}">${l}</button>`).join('');
+$('calls').addEventListener('click', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  set.calls = set.calls.includes(k) ? set.calls.filter(q => q !== k) : [...set.calls, k]; save();
+  e.target.setAttribute('aria-pressed', set.calls.includes(k));
+  wakeSound(); say(W / 2); setTimeout(() => SOUND[k](.6), 60);
+});
 $('cat').value = set.cat;
 $('cat').addEventListener('input', e => { set.cat = e.target.value; save(); });
 
