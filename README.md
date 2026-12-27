@@ -29,7 +29,9 @@ In Aquarium mode, every 25 points brings in a shoal of minnows.
 **Sound hunt** (the default) goes quiet, makes a noise in one hiding place, then sends
 out the small animal that made it. Sounds are synthesised in the browser and come from
 the matching side of the screen. The game counts which sounds bring a paw and plays
-those more often. You can add a recording of your voice, which is stored only in the
+those more often. It does the same for the ways prey runs (the `MOVES` table):
+zigzags, tight circles, bouncing off the glass, scribbling on the spot and dashes.
+A swat at where the prey was up to 0.2 seconds ago still counts. You can add a recording of your voice, which is stored only in the
 browser. **Aquarium** is the calmer tank with bigger fish.
 
 ## Behaviour
